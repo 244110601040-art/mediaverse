@@ -1,0 +1,5 @@
+[mediaverse-s3]
+type = s3
+provider = AWS
+env_auth = true
+region = ap-southeast-1
