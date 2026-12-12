@@ -1,0 +1,33 @@
+[Unit]
+Description=Rclone S3 mount for MediaVerse (read-only)
+After=network-online.target
+Wants=network-online.target
+Before=docker.service
+
+[Service]
+Type=notify
+User=ubuntu
+Group=ubuntu
+ExecStartPre=+/bin/mkdir -p /mnt/s3media
+ExecStartPre=+/bin/chown ubuntu:ubuntu /mnt/s3media
+ExecStart=/usr/bin/rclone mount mediaverse-s3:mediaverse-storage-kelompok6 /mnt/s3media \
+    --config=/home/ubuntu/.config/rclone/rclone.conf \
+    --cache-dir=/home/ubuntu/.cache/rclone \
+    --allow-other \
+    --read-only \
+    --vfs-cache-mode full \
+    --vfs-cache-max-size 5G \
+    --vfs-cache-max-age 24h \
+    --vfs-cache-min-free-space 3G \
+    --vfs-read-chunk-size 16M \
+    --vfs-read-chunk-size-limit 128M \
+    --buffer-size 8M \
+    --dir-cache-time 10m \
+    --log-level INFO
+ExecStop=/bin/fusermount3 -uz /mnt/s3media
+ExecReload=/bin/kill -SIGHUP $MAINPID
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
